@@ -1,3 +1,10 @@
+#本仓库为2024年全国大学生计算机系统能力大赛-系统应用赛道-赛题2210132的仓库
+## TODOS：
+* [ ] 完成移植工作
+* [ ] 编写USB驱动
+* [ ] 编写提交文档，文档链接为(TODO)
+
+
 # ArceOS
 
 [![CI](https://github.com/rcore-os/arceos/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/rcore-os/arceos/actions/workflows/build.yml)
