@@ -1,7 +1,9 @@
 # proj2210132-基于飞腾派的Arceos移植与外设驱动开发
 
 ## 如何运行？这里是使用手册
-使用手册遵循Arceos开发的惯例，位于[doc目录](./doc/apps_usb.md)下
+使用手册遵循Arceos开发的惯例，位于[doc目录](./doc/)下
+
+对于目前的进展，可以看
 
 ## 目标概述：
 飞腾派开发板是飞腾公司针对教育行业推出的一款国产开源硬件平台，兼容 ARMv8-A 处理器架构。飞腾小车是一款利用飞腾派开发板组装的小车，它是一个计算机编程实验平台，包含电机驱动、红外传感器、超声传感器、AI加速棒、视觉摄像云台等，可以满足学生学习计算机编程、人工智能训练等课题。
@@ -352,7 +354,7 @@ TODO
 
 首先是控制器的启用与初始化，遵循[xhci文档](https://chenlongos.com/Phytium-Car/assert/extensible-host-controler-interface-usb-xhci.pdf)第四章(Operation Model)的描述，我们进行如下操作
 
-* [代码地址（见调用此方法处）](https://github.com/arceos-usb/arceos_experiment/blob/phytium_pi_dev/crates/driver_usb/src/host/xhci/mod.rs#L80)
+* [代码地址（见调用此方法处）](https://gitlab.eduxiji.net/T202412799992620/project2210132-232991/blob/phytium_pi_dev/crates/driver_usb/src/host/xhci/mod.rs#L80)
 
 ```rust
 //...
@@ -381,11 +383,11 @@ where
 
 在控制器初始化完成后，就开始枚举USB设备并分配驱动，目前我们这一块的代码比较简陋
 
-* [开始枚举](https://github.com/arceos-usb/arceos_experiment/blob/phytium_pi_dev/apps/usb/src/main.rs#L49)
+* [开始枚举](https://gitlab.eduxiji.net/T202412799992620/project2210132-232991/blob/phytium_pi_dev/apps/usb/src/main.rs#L49)
 
-* [poll函数的调用处](https://github.com/arceos-usb/arceos_experiment/blob/phytium_pi_dev/crates/driver_usb/src/host/mod.rs#L109)
+* [poll函数的调用处](https://gitlab.eduxiji.net/T202412799992620/project2210132-232991/blob/phytium_pi_dev/crates/driver_usb/src/host/mod.rs#L109)
 
-* [poll函数的实现](https://github.com/arceos-usb/arceos_experiment/blob/phytium_pi_dev/crates/driver_usb/src/host/xhci/mod.rs#L127)
+* [poll函数的实现](https://gitlab.eduxiji.net/T202412799992620/project2210132-232991/blob/phytium_pi_dev/crates/driver_usb/src/host/xhci/mod.rs#L127)
 
 ```rust
 //...
@@ -485,7 +487,7 @@ where
 
         具体的来说，[资料可以看这里](https://www.usbzh.com/article/detail-22.html)
 
-        在我们的代码中，这些描述符都被编写为结构体，[在这里](https://github.com/arceos-usb/arceos_experiment/tree/phytium_pi_dev/crates/driver_usb/src/host/usb/descriptors)
+        在我们的代码中，这些描述符都被编写为结构体，[在这里](https://gitlab.eduxiji.net/T202412799992620/project2210132-232991/tree/phytium_pi_dev/crates/driver_usb/src/host/usb/descriptors)
 * Slot号：简而言之，为了方便起见，设备在内存中的抽象应当与物理上的结构无关，因此我们会为每个设备分配一个Slot Id来区别他们。
 * 传输包大小：即端点单次传输所能返回的数据量，这一部分的实现细节在硬件层，我们只需要配置这个字段即可。
 * 多线程不完善：谁来把这个问题修一下？主要问题在于中断系统没修好，导致无法定时中断进行调度。
@@ -510,7 +512,7 @@ where
 
 ### 驱动部分-代码
 
-由于目前仅作为Demo用途，因此我们实际上的代码并没有严格的遵循开头的那张图，相反的，我们[非常简陋但直接的的这么做](https://github.com/arceos-usb/arceos_experiment/blob/phytium_pi_dev/apps/usb/src/main.rs#L55):
+由于目前仅作为Demo用途，因此我们实际上的代码并没有严格的遵循开头的那张图，相反的，我们[非常简陋但直接的的这么做](https://gitlab.eduxiji.net/T202412799992620/project2210132-232991/blob/phytium_pi_dev/apps/usb/src/main.rs#L55):
 
 以下代码能正确执行的前提在于：你只插了一个鼠标，并且正确的修改了代码以适配了你的鼠标
 可能出现的问题包括但不限于：
@@ -519,7 +521,7 @@ where
   * 无线鼠标的接收器往往并不只有一个鼠标的配置，事实上，无线接收器在主机端看来是一个复合设备，同时具有鼠标/键盘/手柄等设备的Interface，这些描述符的布局因设备而异，因此请确保代码正确的配置了你的无线接收器
   * 小建议：你可以尝试修改linux的代码，使其能够打印出发送的TRB，并将其编译后在qemu上运行(当然，你得在qemu中挂载你的设备-运行时挂载，不要启动时挂载)来确定你到底要怎么修改TRB以配置你的鼠标
 * 你的鼠标是个有线鼠标——我们希望他正常工作
-  * 我们最初驱动刚写出来时支持有线鼠标，但在修改成支持无线鼠标后，由于同上的理由，鉴于我们尚未测试过目前使用有线鼠标的情况，我们同样无法保证兼容性。如果有线鼠标不能用，你可以试试将代码checkout到[这次提交](https://github.com/arceos-usb/arceos_experiment/commit/f27af4ffe9de3d32df0b13bababbafcbe99b6a49)
+  * 我们最初驱动刚写出来时支持有线鼠标，但在修改成支持无线鼠标后，由于同上的理由，鉴于我们尚未测试过目前使用有线鼠标的情况，我们同样无法保证兼容性。如果有线鼠标不能用，你可以试试将代码checkout到[这次提交](https://gitlab.eduxiji.net/T202412799992620/project2210132-232991/commit/f27af4ffe9de3d32df0b13bababbafcbe99b6a49)
   * 好在有线鼠标通常就只是有线鼠标，不会出现多接口描述符的情况。
 
 ```rust
