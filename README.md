@@ -342,7 +342,7 @@ TODO
 
 我们所期望的，在逻辑上的系统结构如下:
 
-![系统结构图](./doc/figures/main_architecture.svg)
+![系统结构图](./doc/figures/main_architecture.png)
 
 ## 开始
 
